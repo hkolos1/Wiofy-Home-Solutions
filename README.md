@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="#about">About</a> ·
-  <a href="#app">App</a> ·
-  <a href="#hardware">Hardware</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#firmware">Firmware</a> ·
-  <a href="#roadmap">Roadmap</a>
+  <a href="#about"><kbd> 💡 About </kbd></a>&nbsp;
+  <a href="#app"><kbd> 📱 App </kbd></a>&nbsp;
+  <a href="#hardware"><kbd> 🔧 Hardware </kbd></a>&nbsp;
+  <a href="#how-it-works"><kbd> ⚙️ How it works </kbd></a>&nbsp;
+  <a href="#firmware"><kbd> 💾 Firmware </kbd></a>&nbsp;
+  <a href="#roadmap"><kbd> 🗺️ Roadmap </kbd></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ keep working as they are, and you don't have to buy new "smart" ones.
 ## App
 
 <p align="center">
-  <img src="assets/app.png" alt="Wiofy app mock: circuit switches, power usage, LDR automation" width="100%">
+  <img src="assets/app.png" alt="Wiofy app mock: circuit switches, power usage, LDR automation" width="640">
 </p>
 
 The [mock app](docs/index.html) is a single HTML file with no dependencies. Open it in a browser and try it:
