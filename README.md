@@ -44,7 +44,7 @@ keep working as they are, and you don't have to buy new "smart" ones.
 ## App
 
 <p align="center">
-  <img src="assets/app.png" alt="Wiofy app mock: circuit switches, power usage, LDR automation" width="640">
+  <img src="assets/app-preview.png" alt="Wiofy app mock: circuit switches, power usage, LDR automation" width="560">
 </p>
 
 The [mock app](docs/index.html) is a single HTML file with no dependencies. Open it in a browser and try it:
