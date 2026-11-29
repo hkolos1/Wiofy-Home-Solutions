@@ -36,6 +36,14 @@
     display: flex; justify-content: center; padding: 24px 16px;
   }
   .app { width: 100%; max-width: 420px; display: grid; gap: 14px; }
+  .col { display: grid; gap: 14px; align-content: start; }
+  header, footer { grid-column: 1 / -1; }
+  @media (min-width: 900px) {
+    body { align-items: center; padding: 40px 24px; }
+    .app { max-width: 1040px; grid-template-columns: 1.45fr 1fr; gap: 20px 24px; }
+    .stats b { font-size: 28px; }
+    .module { padding: 18px 12px; }
+  }
   header { display: flex; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
   .brand svg { width: 34px; height: 34px; }
@@ -98,6 +106,7 @@
     <div class="status"><span class="dot"></span> Board online · Wi-Fi</div>
   </header>
 
+  <div class="col">
   <section class="card stats" aria-label="Overview">
     <div><b id="active">0</b><span>circuits on</span></div>
     <div><b id="power">0</b><span>watts now</span></div>
@@ -107,6 +116,9 @@
   <h2>Circuits</h2>
   <section class="rail" id="rail"></section>
 
+  </div>
+
+  <div class="col">
   <h2>Automation</h2>
   <section class="card" style="display:grid;gap:12px">
     <div class="row">
@@ -126,6 +138,8 @@
     <div class="name" style="margin-bottom:6px">Activity</div>
     <ul class="log" id="log"></ul>
   </section>
+
+  </div>
 
   <footer>Mock UI — state is simulated in the browser, no board connected.</footer>
 </main>
