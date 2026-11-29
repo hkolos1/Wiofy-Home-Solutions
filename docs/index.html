@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiofy — Smart Distribution Board</title>
+<meta name="description" content="Interactive mock of the Wiofy smart distribution board app: switch sockets and lights from your phone.">
+<style>
+  :root {
+    --blue: #2176f0;
+    --blue-soft: #e6f0fe;
+    --gray: #8f8f8f;
+    --ink: #1d2330;
+    --muted: #6b7280;
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --line: #e3e7ee;
+    --off: #c9ced8;
+    --warn: #f59e0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --blue-soft: #16294a;
+      --ink: #eef1f6;
+      --muted: #9aa3b2;
+      --bg: #0e1116;
+      --card: #171b23;
+      --line: #262c38;
+      --off: #3a4150;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; padding: 24px 16px;
+  }
+  .app { width: 100%; max-width: 420px; display: grid; gap: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .brand svg { width: 34px; height: 34px; }
+  .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #22c55e33; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 12px; color: var(--muted); }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 4px 0; }
+  .rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .module {
+    all: unset; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 10px; display: grid; gap: 8px; justify-items: center; text-align: center;
+    transition: border-color .2s, background .2s;
+  }
+  .module:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .module[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+  .icon { font-size: 24px; filter: grayscale(1); opacity: .55; transition: .2s; }
+  .module[aria-pressed="true"] .icon { filter: none; opacity: 1; }
+  .lever { width: 26px; height: 44px; border-radius: 6px; background: var(--off); position: relative; transition: background .2s; }
+  .lever::after {
+    content: ""; position: absolute; left: 3px; right: 3px; height: 18px; bottom: 3px;
+    border-radius: 4px; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px #0003;
+  }
+  .module[aria-pressed="true"] .lever { background: var(--blue); }
+  .module[aria-pressed="true"] .lever::after { transform: translateY(-20px); }
+  .name { font-size: 13px; font-weight: 600; }
+  .meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch { all: unset; cursor: pointer; width: 46px; height: 26px; border-radius: 13px; background: var(--off); position: relative; transition: .2s; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: .2s; }
+  .switch[aria-checked="true"] { background: var(--blue); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  .small { font-size: 12px; color: var(--muted); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { all: unset; cursor: pointer; text-align: center; padding: 12px; border-radius: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--card); }
+  .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .log { margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); display: grid; gap: 4px; max-height: 96px; overflow: hidden; }
+  .log li b { color: var(--ink); font-weight: 600; }
+  footer { text-align: center; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="brand">
+      <!-- plug mark from the Wiofy logo -->
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <rect x="6" y="4" width="8" height="22" rx="4" fill="#2176f0"/>
+        <rect x="26" y="4" width="8" height="22" rx="4" fill="#2176f0"/>
+        <rect x="46" y="4" width="8" height="22" rx="4" fill="#2176f0"/>
+        <path d="M6 22h48c0 18-10 26-24 26S6 40 6 22z" fill="#8f8f8f"/>
+      </svg>
+      Wiofy
+    </div>
+    <div class="status"><span class="dot"></span> Board online · Wi-Fi</div>
+  </header>
+
+  <section class="card stats" aria-label="Overview">
+    <div><b id="active">0</b><span>circuits on</span></div>
+    <div><b id="power">0</b><span>watts now</span></div>
+    <div><b id="today">3.4</b><span>kWh today</span></div>
+  </section>
+
+  <h2>Circuits</h2>
+  <section class="rail" id="rail"></section>
+
+  <h2>Automation</h2>
+  <section class="card" style="display:grid;gap:12px">
+    <div class="row">
+      <div><div class="name">Auto light (LDR)</div><div class="small">Hallway light turns on when it gets dark</div></div>
+      <button class="switch" id="auto" role="switch" aria-checked="true" aria-label="Auto light"></button>
+    </div>
+    <label class="small" for="ldr">Ambient light: <b id="ldrv"></b> / 255 · threshold 125</label>
+    <input id="ldr" type="range" min="0" max="255" value="180">
+  </section>
+
+  <section class="actions">
+    <button class="btn" id="allOff">All off</button>
+    <button class="btn primary" id="leave">Leaving home</button>
+  </section>
+
+  <section class="card">
+    <div class="name" style="margin-bottom:6px">Activity</div>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <footer>Mock UI — state is simulated in the browser, no board connected.</footer>
+</main>
+
+<script>
+  const circuits = [
+    { id: "hall",    name: "Hallway light", icon: "💡", watts: 9,    on: false, auto: true },
+    { id: "living",  name: "Living room",   icon: "🛋️", watts: 60,   on: true },
+    { id: "kitchen", name: "Kitchen socket",icon: "🔌", watts: 1200, on: false },
+    { id: "boiler",  name: "Water heater",  icon: "🚿", watts: 2000, on: false },
+    { id: "tv",      name: "TV socket",     icon: "📺", watts: 110,  on: true },
+    { id: "garden",  name: "Garden lights", icon: "🌙", watts: 40,   on: false },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const rail = $("rail"), log = $("log"), auto = $("auto"), ldr = $("ldr");
+
+  function addLog(text) {
+    const li = document.createElement("li");
+    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    li.innerHTML = `<b>${t}</b> · ${text}`;
+    log.prepend(li);
+  }
+
+  function render() {
+    rail.replaceChildren(...circuits.map((c) => {
+      const b = document.createElement("button");
+      b.className = "module";
+      b.setAttribute("aria-pressed", c.on);
+      b.innerHTML = `<span class="icon">${c.icon}</span><span class="lever"></span>
+        <span class="name">${c.name}</span><span class="meta">${c.on ? c.watts + " W" : "off"}${c.auto ? " · auto" : ""}</span>`;
+      b.onclick = () => set(c, !c.on, "manual");
+      return b;
+    }));
+    const on = circuits.filter((c) => c.on);
+    $("active").textContent = on.length;
+    $("power").textContent = on.reduce((s, c) => s + c.watts, 0);
+    $("ldrv").textContent = ldr.value;
+  }
+
+  function set(c, on, why) {
+    if (c.on === on) return;
+    c.on = on;
+    addLog(`${c.name} ${on ? "on" : "off"} (${why})`);
+    render();
+  }
+
+  // Same rule as firmware/main.cpp: range > 125 → light off, otherwise on.
+  function applyLdr() {
+    const hall = circuits[0];
+    hall.auto = auto.getAttribute("aria-checked") === "true";
+    if (hall.auto) set(hall, Number(ldr.value) <= 125, "LDR");
+    render();
+  }
+
+  ldr.oninput = applyLdr;
+  auto.onclick = () => { auto.setAttribute("aria-checked", auto.getAttribute("aria-checked") !== "true"); applyLdr(); };
+  $("allOff").onclick = () => circuits.forEach((c) => set(c, false, "all off"));
+  $("leave").onclick = () => circuits.forEach((c) => set(c, c.id === "garden", "leaving home"));
+
+  addLog("Board connected");
+  applyLdr();
+</script>
+</body>
+</html>
